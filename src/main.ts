@@ -1,9 +1,10 @@
 import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { ConfigService } from '@nestjs/config';
+import { IoAdapter } from '@nestjs/platform-socket.io';
 import { AppModule } from './app.module';
 import { DomainExceptionFilter } from './common/filters/domain-exception.filter';
 import type { AppConfig } from './config/configuration';
+import { ConfigService } from '@nestjs/config';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
@@ -16,6 +17,7 @@ async function bootstrap(): Promise<void> {
     }),
   );
   app.useGlobalFilters(new DomainExceptionFilter());
+  app.useWebSocketAdapter(new IoAdapter(app));
 
   const config = app.get(ConfigService);
   const port = config.get<AppConfig['port']>('port') ?? 3000;
